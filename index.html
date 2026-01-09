@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ගීත - Music Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-music"></i>
+                <h1>ගීත Hub</h1>
+            </div>
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="ගීත සොයන්න... (Search songs...)">
+                <button id="searchBtn"><i class="fas fa-search"></i></button>
+                <button id="addSongBtn" class="add-btn" title="ගීත එකතු කරන්න">
+                    <i class="fas fa-plus"></i> එකතු කරන්න
+                </button>
+                <button id="adminBtn" class="admin-btn" title="Admin Panel">
+                    <i class="fas fa-user-shield"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Category Filters -->
+            <section class="category-filters">
+                <button class="category-btn active" data-category="all" onclick="filterByCategory('all')">
+                    <i class="fas fa-list"></i> සියල්ල (All)
+                </button>
+                <button class="category-btn" data-category="video" onclick="filterByCategory('video')">
+                    <i class="fas fa-video"></i> වීඩියෝ (Video)
+                </button>
+                <button class="category-btn" data-category="local" onclick="filterByCategory('local')">
+                    <i class="fas fa-folder"></i> ප්‍රදේශීය (Local)
+                </button>
+                <button class="category-btn" data-category="download" onclick="filterByCategory('download')">
+                    <i class="fas fa-download"></i> බාගත (Download)
+                </button>
+            </section>
+
+            <!-- Featured Section -->
+            <section class="featured-section">
+                <h2 id="sectionTitle">ප්‍රධාන ගීත (Featured Songs)</h2>
+                <div class="songs-grid" id="songsGrid">
+                    <!-- Songs will be dynamically loaded here -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Audio Player -->
+        <div class="audio-player" id="audioPlayer">
+            <div class="player-content">
+                <div class="song-info">
+                    <img id="playerCover" src="https://via.placeholder.com/60" alt="Album Cover">
+                    <div class="song-details">
+                        <h3 id="playerTitle">සංගීතය තෝරන්න</h3>
+                        <p id="playerArtist">ගීතයක් වාදනය කරන්න</p>
+                    </div>
+                </div>
+                <div class="player-controls">
+                    <button class="control-btn" id="prevBtn"><i class="fas fa-step-backward"></i></button>
+                    <button class="control-btn play-pause" id="playPauseBtn"><i class="fas fa-play"></i></button>
+                    <button class="control-btn" id="nextBtn"><i class="fas fa-step-forward"></i></button>
+                </div>
+                <div class="progress-container">
+                    <span id="currentTime">0:00</span>
+                    <div class="progress-bar">
+                        <div class="progress" id="progress"></div>
+                    </div>
+                    <span id="duration">0:00</span>
+                </div>
+                <div class="player-actions">
+                    <button class="action-btn" id="videoBtn" title="වීඩියෝ බලන්න">
+                        <i class="fas fa-video"></i>
+                    </button>
+                    <button class="action-btn" id="downloadBtn" title="MP3 බාගත කරන්න">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <button class="action-btn" id="pdfBtn" title="PDF බාගත කරන්න">
+                        <i class="fas fa-file-pdf"></i>
+                    </button>
+                    <input type="range" id="volumeControl" min="0" max="100" value="70">
+                    <i class="fas fa-volume-up" id="volumeIcon"></i>
+                </div>
+            </div>
+            <audio id="audioElement"></audio>
+        </div>
+
+        <!-- Video Modal -->
+        <div class="modal" id="videoModal">
+            <div class="modal-content">
+                <span class="close-modal" id="closeModal">&times;</span>
+                <div class="video-container">
+                    <iframe id="videoFrame" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Song Modal -->
+        <div class="modal" id="addSongModal">
+            <div class="modal-content modal-form">
+                <span class="close-modal" id="closeAddModal">&times;</span>
+                <h2>ගීත එකතු කරන්න</h2>
+                <div class="add-song-tabs">
+                    <button class="tab-btn active" data-tab="upload">File Upload</button>
+                    <button class="tab-btn" data-tab="manual">Manual Entry</button>
+                </div>
+                
+                <!-- Upload Tab -->
+                <div class="tab-content active" id="uploadTab">
+                    <form id="uploadForm">
+                        <div class="form-group">
+                            <label>ගීතයේ නම (Song Title)</label>
+                            <input type="text" id="uploadTitle" required>
+                        </div>
+                        <div class="form-group">
+                            <label>කලාකරු (Artist)</label>
+                            <input type="text" id="uploadArtist" required>
+                        </div>
+                        <div class="form-group">
+                            <label>කාණ්ඩය (Category)</label>
+                            <select id="uploadCategory" required>
+                                <option value="pop">Pop</option>
+                                <option value="rock">Rock</option>
+                                <option value="classical">Classical</option>
+                                <option value="jazz">Jazz</option>
+                                <option value="electronic">Electronic</option>
+                                <option value="folk">Folk</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Audio File (MP3/WAV)</label>
+                            <input type="file" id="audioFile" accept="audio/*" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Cover Image (Optional)</label>
+                            <input type="file" id="coverFile" accept="image/*">
+                        </div>
+                        <div class="form-group">
+                            <label>Video File (Optional - MP4)</label>
+                            <input type="file" id="videoFile" accept="video/*">
+                        </div>
+                        <button type="submit" class="submit-btn">එකතු කරන්න</button>
+                    </form>
+                </div>
+
+                <!-- Manual Entry Tab -->
+                <div class="tab-content" id="manualTab">
+                    <form id="manualForm">
+                        <div class="form-group">
+                            <label>ගීතයේ නම (Song Title)</label>
+                            <input type="text" id="manualTitle" required>
+                        </div>
+                        <div class="form-group">
+                            <label>කලාකරු (Artist)</label>
+                            <input type="text" id="manualArtist" required>
+                        </div>
+                        <div class="form-group">
+                            <label>කාණ්ඩය (Category)</label>
+                            <select id="manualCategory" required>
+                                <option value="pop">Pop</option>
+                                <option value="rock">Rock</option>
+                                <option value="classical">Classical</option>
+                                <option value="jazz">Jazz</option>
+                                <option value="electronic">Electronic</option>
+                                <option value="folk">Folk</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Audio URL (MP3 Link)</label>
+                            <input type="url" id="manualAudio" placeholder="https://..." required>
+                        </div>
+                        <div class="form-group">
+                            <label>Cover Image URL (Optional)</label>
+                            <input type="url" id="manualCover" placeholder="https://...">
+                        </div>
+                        <div class="form-group">
+                            <label>Video URL (YouTube/Video Link - Optional)</label>
+                            <input type="url" id="manualVideo" placeholder="https://youtube.com/embed/...">
+                        </div>
+                        <button type="submit" class="submit-btn">එකතු කරන්න</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Login Modal -->
+        <div class="modal" id="adminLoginModal">
+            <div class="modal-content modal-form">
+                <span class="close-modal" id="closeAdminLogin">&times;</span>
+                <h2>Admin Panel Login</h2>
+                <form id="adminLoginForm">
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="adminPassword" required placeholder="Enter password">
+                    </div>
+                    <button type="submit" class="submit-btn">Login</button>
+                    <p class="error-message" id="adminError"></p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admin Panel Modal -->
+        <div class="modal" id="adminPanelModal">
+            <div class="modal-content admin-panel">
+                <span class="close-modal" id="closeAdminPanel">&times;</span>
+                <h2>Admin Panel - ගීත කළමනාකරණය</h2>
+                <div class="admin-actions">
+                    <button class="admin-action-btn" onclick="openAddSongModal()">
+                        <i class="fas fa-plus"></i> නව ගීතයක් එකතු කරන්න
+                    </button>
+                    <button class="admin-action-btn" onclick="loadAllSongs()">
+                        <i class="fas fa-sync"></i> ගීත අලුතින් පූරණය කරන්න
+                    </button>
+                </div>
+                <div class="admin-songs-list" id="adminSongsList">
+                    <!-- Songs list will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+
